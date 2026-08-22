@@ -11,6 +11,11 @@ technique.
    over I2C (via FFC) and confirm ranging data can be read. See
    [`docs/bringup-guide.md`](docs/bringup-guide.md) for the full step-by-step
    guide.
+   - Status: the sensor is confirmed detected at address `0x29` on `i2c-1`
+     (the standard GPIO-header I2C bus). Next up is running ST's driver
+     example to confirm ranging data streams — see the guide's
+     [progress log](docs/bringup-guide.md#progress-log) and
+     [next steps](docs/bringup-guide.md#next-steps).
 2. **Hand-tracking / gesture recognition** (future work) — build a data
    acquisition service, a gesture segmentation pipeline, and step-
    classification logic to detect each of the WHO's 7 handwashing steps.
