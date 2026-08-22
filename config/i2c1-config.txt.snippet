@@ -1,0 +1,27 @@
+# i2c-1 bring-up snippet for /boot/firmware/config.txt (Raspberry Pi OS on CM5)
+#
+# This is the ONLY snippet needed to bring the VL53L9 up on the standard
+# GPIO-header I2C bus (i2c-1, GPIO2/SDA1 + GPIO3/SCL1). It intentionally does
+# NOT touch camera_auto_detect or any cam0/cam1 dtoverlay lines — those only
+# control the camera-only i2c-10/i2c-11 buses and are irrelevant to the
+# VL53L9, which lives on i2c-1.
+#
+# How to apply:
+#   1. sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.bak
+#   2. Append the two active lines below to /boot/firmware/config.txt
+#      (or run `sudo raspi-config` -> Interface Options -> I2C -> Enable,
+#      which writes the equivalent `dtparam=i2c_arm=on` line for you).
+#   3. sudo reboot
+#   4. Verify with: ls /dev/i2c-1 && sudo i2cdetect -y 1
+#
+# If you previously added camera dtoverlay lines while chasing i2c-10,
+# remove/comment them out now — they are not required for the VL53L9 and
+# only apply to CSI camera sensors.
+
+# Enable the ARM I2C controller -> creates /dev/i2c-1 on the 40-pin header.
+dtparam=i2c_arm=on
+
+# Optional: raise the bus clock from the 100 kHz default to 400 kHz
+# (fast mode) once basic detection works, for higher ranging throughput.
+# Comment out if you see bus errors/NACKs and want to fall back to 100 kHz.
+dtparam=i2c_arm_baudrate=400000

@@ -24,3 +24,16 @@ technique.
 
 Start with the [VL53L9 bring-up guide](docs/bringup-guide.md) to verify the
 sensor hardware and I2C link before any application software is developed.
+
+Ready-to-use bring-up assets are provided for the `i2c-1` (40-pin header)
+path:
+
+- [`config/i2c1-config.txt.snippet`](config/i2c1-config.txt.snippet) — the
+  exact `config.txt` lines needed to enable `i2c-1` (no camera overlays
+  required).
+- [`scripts/setup_i2c1.sh`](scripts/setup_i2c1.sh) — installs `i2c-tools`
+  and `smbus2`, applies the config snippet, and adds your user to the `i2c`
+  group.
+- [`scripts/vl53l9_id_check.py`](scripts/vl53l9_id_check.py) — verifies the
+  sensor responds to a register read on `i2c-1` (beyond a plain
+  `i2cdetect` ACK).

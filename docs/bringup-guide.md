@@ -18,6 +18,46 @@ Treat this as the working bring-up path and proceed with ST's software stack
 against `/dev/i2c-1` (see [Next steps](#next-steps) below) rather than
 continuing to pursue `i2c-10`.
 
+## Step-by-step: bring the sensor up on `i2c-1`
+
+This is the complete, i2c-1-only path (no camera overlays, no `i2c-10`
+involved). Ready-to-use config and verification files are provided in this
+repository under [`config/`](../config) and [`scripts/`](../scripts).
+
+1. **Wire the FFC to the 40-pin header's I2C pins**, not a CAM/DISP
+   connector: `SDA` → GPIO2 (physical pin 3), `SCL` → GPIO3 (physical pin 5),
+   plus `3V3`, `GND`, and `XSHUT` tied high. See
+   [Physical connection](#1-physical-connection-ffc-cable) below.
+2. **Apply the config.txt snippet** in
+   [`config/i2c1-config.txt.snippet`](../config/i2c1-config.txt.snippet),
+   either manually or via the automated script in the next step. This only
+   sets `dtparam=i2c_arm=on` (+ optional baudrate) — it does not touch any
+   camera/`camN` overlay lines.
+3. **Run the setup script** to install `i2c-tools`/`smbus2`, write the
+   config, and add your user to the `i2c` group:
+   ```bash
+   sudo ./scripts/setup_i2c1.sh
+   sudo reboot
+   ```
+4. **Confirm the bus and device exist:**
+   ```bash
+   ls /dev/i2c-1
+   sudo i2cdetect -y 1   # expect 0x29 in the grid
+   ```
+5. **Confirm a real register read (not just an address ACK)** using the
+   verification script:
+   ```bash
+   python3 scripts/vl53l9_id_check.py --bus 1 --address 0x29
+   ```
+   A successful run prints the bytes read back and confirms the I2C link
+   (wiring, power, `XSHUT`) is solid — independent of ST's driver.
+6. **Proceed to ST's software stack** (see
+   [Get ST's software stack](#4-get-sts-software-stack) and
+   [Build the driver/example](#5-build-the-driverexample-on-the-cm5) below),
+   pointing it at `/dev/i2c-1`, to reach full ranging output.
+
+If any step fails, see the [Troubleshooting checklist](#7-troubleshooting-checklist).
+
 ### Why `i2c-10` won't work for the VL53L9
 
 On Raspberry Pi 5 / CM5, `i2c-10` and `i2c-11` are not general-purpose I2C
@@ -70,6 +110,16 @@ Alternatively, edit `/boot/firmware/config.txt` and add:
 
 ```
 dtparam=i2c_arm=on
+```
+
+Or use the automated helper in this repo, which applies the same setting
+(plus an optional 400 kHz baudrate bump) and installs the required tools in
+one step — see [`scripts/setup_i2c1.sh`](../scripts/setup_i2c1.sh) and
+[`config/i2c1-config.txt.snippet`](../config/i2c1-config.txt.snippet):
+
+```bash
+sudo ./scripts/setup_i2c1.sh
+sudo reboot
 ```
 
 ## 3. Verify I2C bus and device detection
@@ -130,9 +180,10 @@ sudo ./vl53l9_example   # name depends on ST's package
 Bring-up on `i2c-1` is verified (sensor detected at `0x29`). To reach the
 "running a sample successfully" end-point:
 
-1. **Confirm register-level read/write, not just address detection** — e.g.
-   `sudo i2cget -y 1 0x29 0x00 w` (or ST's documented ID register) to
-   sanity-check communication before moving to the full driver.
+1. **Confirm register-level read/write, not just address detection** by
+   running [`scripts/vl53l9_id_check.py`](../scripts/vl53l9_id_check.py)
+   (or `sudo i2cget -y 1 0x29 0x00 w` for a quick manual check) before
+   moving to the full driver.
 2. **Obtain ST's VL53L9 software stack** (Ultra Lite Driver / API and Linux
    user-space example code) and stage it in a working directory such as
    `~/vl53l9_bringup/`.
