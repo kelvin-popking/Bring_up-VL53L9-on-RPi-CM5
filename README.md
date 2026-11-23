@@ -15,4 +15,3 @@ The primary CM5 was renamed from the conflicting `TWC-RPi5-KC01` hostname on
 New bring-up records must include hostname, project role, hardware model, boot
 ID, kernel version, repository commit, and UTC timestamp. Do not commit
 `/etc/machine-id`.
-
